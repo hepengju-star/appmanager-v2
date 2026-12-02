@@ -22,6 +22,7 @@ import com.dsh.appmanager.v2.data.PageOrderManager
 import com.dsh.appmanager.v2.ui.components.HamburgerMenu
 import com.dsh.appmanager.v2.ui.theme.*
 import com.dsh.appmanager.v2.pages.*
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

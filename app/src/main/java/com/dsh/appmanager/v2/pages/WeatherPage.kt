@@ -444,12 +444,12 @@ fun WeatherPage() {
                     colors = CardDefaults.cardColors(containerColor = CardBg)
                 ) {
                     Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        val temp: String
-                        val feelsLike: String
-                        val text: String
-                        val windDir: String
-                        val windSpeed: String
-                        val humidity: String
+                        var temp: String
+                        var feelsLike: String
+                        var text: String
+                        var windDir: String
+                        var windSpeed: String
+                        var humidity: String
                         try {
                             temp = nowObj.get("temp")?.asString ?: "--"
                             feelsLike = nowObj.get("feelsLike")?.asString ?: "--"
