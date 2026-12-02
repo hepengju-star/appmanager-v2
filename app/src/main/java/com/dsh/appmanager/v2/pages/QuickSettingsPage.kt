@@ -20,6 +20,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -72,7 +73,9 @@ fun QuickSettingsPage() {
             catch (_: Exception) { Toast.makeText(context, "这台手机打不开这个设置页", Toast.LENGTH_SHORT).show() }
         },
         QuickSettingItem("notifications", "通知设置", "打开通知设置", Icons.Default.Notifications) {
-            try { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_SETTINGS)) }
+            try { context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            }) }
             catch (_: Exception) { Toast.makeText(context, "这台手机打不开这个设置页", Toast.LENGTH_SHORT).show() }
         },
         QuickSettingItem("apps", "应用管理", "打开应用管理列表", Icons.Default.Apps) {
@@ -254,7 +257,7 @@ fun PerAppRow(
                     bitmap = app.icon,
                     contentDescription = null,
                     modifier = Modifier.size(32.dp),
-                    tint = null
+                    tint = Color.Unspecified
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(app.appName, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))

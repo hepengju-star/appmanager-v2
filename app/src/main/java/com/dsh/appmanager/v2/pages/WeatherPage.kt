@@ -444,24 +444,37 @@ fun WeatherPage() {
                     colors = CardDefaults.cardColors(containerColor = CardBg)
                 ) {
                     Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        val temp: String
+                        val feelsLike: String
+                        val text: String
+                        val windDir: String
+                        val windSpeed: String
+                        val humidity: String
                         try {
-                            val temp = nowObj.get("temp")?.asString ?: "--"
-                            val feelsLike = nowObj.get("feelsLike")?.asString ?: "--"
-                            val text = nowObj.get("text")?.asString ?: ""
-                            val windDir = nowObj.get("windDir")?.asString ?: "--"
-                            val windSpeed = nowObj.get("windSpeed")?.asString ?: "--"
-                            val humidity = nowObj.get("humidity")?.asString ?: "--"
-                            Text("$temp°", fontSize = 48.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                            Text(text, style = MaterialTheme.typography.bodyLarge, color = TextSecondary)
-                            Text("体感 ${feelsLike}°", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
-                            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                                Text("$windDir $windSpeed", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                                Text("湿度 $humidity%", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                            }
-                            if (lastUpdateTime.isNotBlank()) {
-                                Text("更新于 $lastUpdateTime", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
-                            }
-                        } catch (_: Exception) {}
+                            temp = nowObj.get("temp")?.asString ?: "--"
+                            feelsLike = nowObj.get("feelsLike")?.asString ?: "--"
+                            text = nowObj.get("text")?.asString ?: ""
+                            windDir = nowObj.get("windDir")?.asString ?: "--"
+                            windSpeed = nowObj.get("windSpeed")?.asString ?: "--"
+                            humidity = nowObj.get("humidity")?.asString ?: "--"
+                        } catch (_: Exception) {
+                            temp = "--"
+                            feelsLike = "--"
+                            text = ""
+                            windDir = "--"
+                            windSpeed = "--"
+                            humidity = "--"
+                        }
+                        Text("$temp°", fontSize = 48.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                        Text(text, style = MaterialTheme.typography.bodyLarge, color = TextSecondary)
+                        Text("体感 ${feelsLike}°", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            Text("$windDir $windSpeed", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                            Text("湿度 $humidity%", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                        }
+                        if (lastUpdateTime.isNotBlank()) {
+                            Text("更新于 $lastUpdateTime", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                        }
                     }
                 }
             }
@@ -479,24 +492,29 @@ fun WeatherPage() {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text("7 天预报", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Spacer(modifier = Modifier.height(8.dp))
+                        val dailyItems = mutableListOf<WeatherDailyItem>()
                         try {
                             daily.getAsJsonArray("daily")?.forEach { day ->
                                 val obj = day.asJsonObject
-                                val date = obj.get("fxDate")?.asString?.substring(5) ?: "--"
-                                val textDay = obj.get("textDay")?.asString ?: "--"
-                                val tempMax = obj.get("tempMax")?.asString ?: "--"
-                                val tempMin = obj.get("tempMin")?.asString ?: "--"
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(date, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(50.dp))
-                                    Text(textDay, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                                    Text("$tempMin° ~ $tempMax°", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
-                                }
+                                dailyItems.add(WeatherDailyItem(
+                                    date = obj.get("fxDate")?.asString?.substring(5) ?: "--",
+                                    textDay = obj.get("textDay")?.asString ?: "--",
+                                    tempMax = obj.get("tempMax")?.asString ?: "--",
+                                    tempMin = obj.get("tempMin")?.asString ?: "--"
+                                ))
                             }
                         } catch (_: Exception) {}
+                        dailyItems.forEach { item ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(item.date, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(50.dp))
+                                Text(item.textDay, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                                Text("${item.tempMin}° ~ ${item.tempMax}°", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+                            }
+                        }
                     }
                 }
             }
@@ -518,17 +536,22 @@ fun WeatherPage() {
                             modifier = Modifier.horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
+                            val hourlyItems = mutableListOf<WeatherHourlyItem>()
                             try {
                                 hourly.getAsJsonArray("hourly")?.forEach { h ->
                                     val obj = h.asJsonObject
-                                    val time = obj.get("fxTime")?.asString?.takeLast(11)?.dropLast(3) ?: "--"
-                                    val temp = obj.get("temp")?.asString ?: "--"
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(time, style = MaterialTheme.typography.labelSmall)
-                                        Text("$temp°", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                                    }
+                                    hourlyItems.add(WeatherHourlyItem(
+                                        time = obj.get("fxTime")?.asString?.takeLast(11)?.dropLast(3) ?: "--",
+                                        temp = obj.get("temp")?.asString ?: "--"
+                                    ))
                                 }
                             } catch (_: Exception) {}
+                            hourlyItems.forEach { item ->
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(item.time, style = MaterialTheme.typography.labelSmall)
+                                    Text("${item.temp}°", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                                }
+                            }
                         }
                         if (hourly.getAsJsonArray("hourly").isJsonNull) {
                             Text("暂无小时预报数据", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
@@ -600,27 +623,34 @@ fun WeatherPage() {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text("生活指数", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Spacer(modifier = Modifier.height(8.dp))
+                        val typeNames = mapOf("1" to "运动", "2" to "洗车", "3" to "穿衣", "5" to "紫外线", "9" to "晾晒")
+                        val lifeItems = mutableListOf<WeatherLifeItem>()
                         try {
-                            val typeNames = mapOf("1" to "运动", "2" to "洗车", "3" to "穿衣", "5" to "紫外线", "9" to "晾晒")
                             indices.getAsJsonArray("daily")?.forEach { idx ->
                                 val obj = idx.asJsonObject
                                 val type = obj.get("type")?.asString ?: ""
-                                val name = typeNames[type] ?: type
-                                val category = obj.get("category")?.asString ?: "--"
-                                val advice = obj.get("text")?.asString ?: ""
+                                lifeItems.add(WeatherLifeItem(
+                                    name = typeNames[type] ?: type,
+                                    category = obj.get("category")?.asString ?: "--",
+                                    advice = obj.get("text")?.asString ?: ""
+                                ))
+                            }
+                        } catch (_: Exception) {}
+                        if (lifeItems.isEmpty()) {
+                            Text("暂无生活指数", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                        } else {
+                            lifeItems.forEach { item ->
                                 Column(modifier = Modifier.padding(vertical = 2.dp)) {
                                     Row {
-                                        Text(name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                                        Text(item.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                                         Spacer(modifier = Modifier.width(8.dp))
-                                        Text(category, style = MaterialTheme.typography.bodySmall, color = WeatherBlue)
+                                        Text(item.category, style = MaterialTheme.typography.bodySmall, color = WeatherBlue)
                                     }
-                                    if (advice.isNotBlank()) {
-                                        Text(advice, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                                    if (item.advice.isNotBlank()) {
+                                        Text(item.advice, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                                     }
                                 }
                             }
-                        } catch (_: Exception) {
-                            Text("暂无生活指数", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                         }
                     }
                 }
@@ -665,6 +695,24 @@ fun WeatherPage() {
         }
     }
 }
+
+private data class WeatherDailyItem(
+    val date: String,
+    val textDay: String,
+    val tempMax: String,
+    val tempMin: String
+)
+
+private data class WeatherHourlyItem(
+    val time: String,
+    val temp: String
+)
+
+private data class WeatherLifeItem(
+    val name: String,
+    val category: String,
+    val advice: String
+)
 
 private fun addSavedCity(list: MutableList<String>, prefs: android.content.SharedPreferences, city: String) {
     if (city in list) return

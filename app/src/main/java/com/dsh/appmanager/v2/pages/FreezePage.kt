@@ -555,7 +555,7 @@ fun SelectedAppRow(app: FreezeAppInfo, onCancel: () -> Unit) {
                 bitmap = app.icon,
                 contentDescription = null,
                 modifier = Modifier.size(28.dp),
-                tint = null
+                tint = Color.Unspecified
             )
             Spacer(modifier = Modifier.width(8.dp))
         } else {
@@ -620,7 +620,7 @@ fun FreezeAppRow(
                     bitmap = app.icon,
                     contentDescription = null,
                     modifier = Modifier.size(32.dp),
-                    tint = null
+                    tint = Color.Unspecified
                 )
             } else {
                 Icon(

@@ -127,7 +127,7 @@ fun RecorderPage() {
                             file.inputStream().use { input -> input.copyTo(out) }
                         }
                         file.delete()
-                    }
+                    } else {}
                 } else {
                     val destDir = File(
                         Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC),

@@ -2,14 +2,12 @@ package com.dsh.appmanager.v2.data
 
 import android.content.Context
 import android.content.pm.PackageManager
-import android.os.Build
 import rikka.shizuku.Shizuku
-import rikka.shizuku.ShizukuBinderWrapper
 import java.io.BufferedReader
 import java.io.InputStreamReader
 
 object ShizukuHelper {
-    private var process: Shizuku.RemoteProcess? = null
+    private var process: Process? = null
 
     fun isRunning(): Boolean {
         return try {
@@ -50,11 +48,22 @@ object ShizukuHelper {
         } catch (_: Exception) {}
     }
 
+    private fun newProcess(cmd: Array<String>, env: Array<String>?, dir: String?): Process {
+        val method = Shizuku::class.java.getDeclaredMethod(
+            "newProcess",
+            Array<String>::class.java,
+            Array<String>::class.java,
+            String::class.java
+        )
+        method.isAccessible = true
+        return method.invoke(null, cmd, env, dir) as Process
+    }
+
     fun exec(command: String): String {
         if (!isRunning() || checkPermission() != 0) return "Stellar 未运行或未授权"
         return try {
             process?.destroy()
-            process = Shizuku.newProcess(arrayOf("sh"), null, null)
+            process = newProcess(arrayOf("sh"), null, null)
             val outputStream = process?.outputStream
             val inputStream = process?.inputStream
             val errorStream = process?.errorStream

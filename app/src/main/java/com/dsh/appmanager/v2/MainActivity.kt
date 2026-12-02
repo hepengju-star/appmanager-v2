@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
@@ -34,7 +35,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun AppManagerApp() {
     val context = LocalContext.current
@@ -64,6 +65,8 @@ fun AppManagerApp() {
         pageCount = { pages.size }
     )
 
+    val coroutineScope = rememberCoroutineScope()
+
     val currentPageId = pages.getOrNull(pagerState.currentPage)?.id ?: pages[0].id
 
     // Increment open count when page changes
@@ -91,7 +94,9 @@ fun AppManagerApp() {
                     pageId = page.id,
                     onNavigateToPage = { targetId ->
                         val targetIndex = pageIndexMap[targetId] ?: return@PageContent
-                        pagerState.animateScrollToPage(targetIndex)
+                        coroutineScope.launch {
+                            pagerState.animateScrollToPage(targetIndex)
+                        }
                     },
                     currentPageId = currentPageId,
                     pages = pages.map { it.id to it.title }

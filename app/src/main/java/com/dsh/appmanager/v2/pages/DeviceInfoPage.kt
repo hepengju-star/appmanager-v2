@@ -298,6 +298,7 @@ fun InfoSection(title: String, content: @Composable ColumnScope.() -> Unit) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun InfoRow(label: String, value: String, onLongPress: (String) -> Unit) {
+    val context = LocalContext.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -306,7 +307,7 @@ fun InfoRow(label: String, value: String, onLongPress: (String) -> Unit) {
                 onLongClick = {
                     onLongPress(label)
                     Toast.makeText(
-                        (LocalContext.current),
+                        context,
                         "已复制 $label",
                         Toast.LENGTH_SHORT
                     ).show()
