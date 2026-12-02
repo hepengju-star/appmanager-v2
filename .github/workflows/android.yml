@@ -1,0 +1,46 @@
+name: Android CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.6'
+
+      - name: Generate temporary keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore keystore.jks \
+            -alias tempkey \
+            -keyalg RSA -keysize 2048 -validity 365 \
+            -storepass temppass -keypass temppass \
+            -dname "CN=Temp, OU=Dev, O=AppManager, L=Unknown, ST=Unknown, C=CN"
+
+      - name: Build release APK
+        env:
+          KEYSTORE_PASSWORD: temppass
+          KEY_ALIAS: tempkey
+          KEY_PASSWORD: temppass
+        run: gradle assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: app/build/outputs/apk/release/app-release.apk
